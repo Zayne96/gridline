@@ -21,11 +21,19 @@ Imported pages keep everything. Single-class rules (`.hero { … }`) and matchin
 - **Code panel**: HTML, CSS and Head tabs with syntax highlighting. Edits apply to the canvas as you type, and canvas edits update the code.
 - Undo/redo, autosave in the browser
 
+## Live preview
+**Live preview** shows the real page with its JavaScript running (GSAP, Lenis, everything), using your edited HTML and CSS. It refreshes as you edit, keeps your scroll position, follows the breakpoint widths, and clicking links to your other pages switches pages in Gridline.
+
+## Publish to GitHub
+**Publish** commits the page, its stylesheet and any other pages you edited to the repo in a single commit. GitHub Pages then updates the live site, usually within a minute. Repo, branch and file paths fill in automatically for sites imported from `*.github.io`.
+
+You need a fine-grained token from https://github.com/settings/personal-access-tokens/new with access to only the repos you publish to and **Contents: Read and write**. It's stored only in your browser (optional) and sent only to api.github.com.
+
 ## Export
 **Copy page** or **Download**. Pages that link a stylesheet download both the `.html` and the `.css` file, keeping your file structure.
 
 ## Notes
-Scripts don't run on the canvas, so JavaScript-driven content (GSAP animations, canvas drawings) shows in its pre-script state. It's all kept in the export.
+Scripts don't run on the editing canvas, so JavaScript-driven content shows in its pre-script state there. Use Live preview to see it running. It's all kept in the export.
 
 ## Shortcuts
 `Ctrl/Cmd+Z` undo · `Ctrl/Cmd+Shift+Z` redo · `Ctrl/Cmd+D` duplicate · `Delete` remove · `Esc` select parent

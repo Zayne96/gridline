@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gridline Web Editor</title>
-<meta name="claude:search" content="A lightweight visual web design editor in the spirit of Webflow. Build pages or import an existing site from a URL, files or pasted code, then click elements on a live canvas and style them with padding and margin sliders, a box model widget, font, colour, layout, border and shadow controls across four breakpoints. A two-way code editor keeps HTML, CSS and head code in sync with the canvas, and pages can be copied or downloaded. Dark editor chrome with layers panel, canvas and style panel.">
+<meta name="claude:search" content="A lightweight visual web design editor in the spirit of Webflow. Build pages or import an existing site from a URL, files or pasted code, preview it live with its scripts running and publish it to GitHub. Click elements on a live canvas and style them with padding and margin sliders, a box model widget, font, colour, layout, border and shadow controls across four breakpoints. A two-way code editor keeps HTML, CSS and head code in sync with the canvas, and pages can be copied or downloaded. Dark editor chrome with layers panel, canvas and style panel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=DM+Sans:wght@300..800&family=Manrope:wght@300..800&family=Space+Grotesk:wght@300..700&family=Poppins:wght@400;500;600;700;800&family=Syne:wght@400..800&family=Archivo+Black&family=Playfair+Display:wght@400..900&family=Fraunces:wght@300..900&family=Lora:wght@400..700&family=DM+Serif+Display&family=JetBrains+Mono:wght@300..800&display=swap" rel="stylesheet">
@@ -73,10 +73,11 @@ button{cursor:pointer}
   <select class="pagesel" id="pagesel" hidden aria-label="Page"></select>
   <span class="sp"></span>
   <button class="tb out" id="impBtn">Import</button>
-  <button class="tb" id="pv" title="Hide outlines and see the page clean">Preview</button>
+  <button class="tb" id="pv" title="See the real page with its scripts running">Live preview</button>
   <button class="tb" id="codeT" title="Show and edit the code">Code</button>
   <button class="tb" id="dl" hidden>Download</button>
-  <button class="tb pri" id="copyPage">Copy page</button>
+  <button class="tb" id="copyPage">Copy page</button>
+  <button class="tb pri" id="pubBtn" title="Commit this page to its GitHub repo">Publish</button>
   <button class="tb" id="startOver" aria-haspopup="true">Start over</button>
   <div class="pop" id="pop" hidden><button data-reset="starter">Load the starter page</button><button data-reset="blank">Blank page</button></div>
 </header>
@@ -137,9 +138,15 @@ button{cursor:pointer}
 .mid{grid-area:mid;display:flex;flex-direction:column;min-height:0}
 .stage{position:relative;flex:1;min-height:0;display:flex;justify-content:center;padding:18px;overflow:hidden;background-color:var(--bg);background-image:radial-gradient(#2c2c33 1px,transparent 1px);background-size:16px 16px}
 .frame{display:block;width:100%;max-width:100%;height:100%;overflow:auto;background:#fff;border-radius:4px;box-shadow:0 0 0 1px #000,0 20px 50px #0007;color-scheme:light;font:initial;color:#000;transition:width .3s ease;transform:translateZ(0)}
+.frame.live{display:none;border:0;transform:none}
+.app.is-live .frame.live{display:block}
+.app.is-live #frame,.app.is-live .badge{display:none}
+.livebar{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:4;background:#000c;color:#fff;border-radius:999px;padding:6px 14px;font-weight:500;pointer-events:none;white-space:nowrap;display:none}
+.app.is-live .livebar{display:block}
 .badge{position:absolute;z-index:3;pointer-events:none;background:var(--acc);color:#fff;font:600 12px/20px Inter,sans-serif;padding:0 7px;border-radius:4px 4px 0 0;white-space:nowrap;max-width:70%;overflow:hidden;text-overflow:ellipsis}
 .badge[hidden]{display:none}
 .crumbs{display:flex;align-items:center;gap:2px;padding:6px 12px;background:var(--pan);border-top:1px solid var(--line);overflow-x:auto;white-space:nowrap;min-height:34px}
+.crumbs button,.crumbs i{flex:none}
 .crumbs button{border:0;background:none;color:var(--mut);padding:3px 6px;border-radius:4px}
 .crumbs button:hover{color:var(--ink);background:var(--pan2)}
 .crumbs button:last-child{color:var(--ink)}
@@ -164,7 +171,9 @@ button{cursor:pointer}
 <main class="mid">
   <div class="stage" id="stage">
     <div class="frame" id="frame"></div>
+    <iframe class="frame live" id="live" title="Live preview" allow="autoplay; fullscreen"></iframe>
     <div class="badge" id="badge" hidden></div>
+    <div class="livebar" id="livebar">Live preview: scripts running</div>
   </div>
   <nav class="crumbs" id="crumbs" aria-label="Selected element path"></nav>
   <section class="code" id="code" aria-label="Code editor">
@@ -251,6 +260,10 @@ input[type=range]:disabled{opacity:.3}
 .ipane{display:grid;gap:10px}
 .ipane[hidden]{display:none}
 .ipane label{color:var(--mut);display:grid;gap:5px}
+.g2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
+.chk{display:flex!important;align-items:center;gap:8px;color:var(--ink)!important}
+.chk input{width:18px;height:18px;accent-color:var(--acc)}
+.dlg a{color:#8fb0ff}
 .istat{min-height:20px;color:var(--mut);margin:0}
 .istat.err{color:var(--bad)}
 @media (max-width:900px){
@@ -283,7 +296,7 @@ input[type=range]:disabled{opacity:.3}
     <div class="itabs"><button class="tb on" data-it="url">From a URL</button><button class="tb" data-it="paste">Paste code</button><button class="tb" data-it="files">Files</button></div>
     <div class="ipane" data-ip="url">
       <label>Page URL<input class="in" id="impUrl" type="url" placeholder="https://zayne96.github.io/Landskroon_website/" spellcheck="false"></label>
-      <p class="hint">Works with GitHub Pages sites and raw.githubusercontent.com links. Stylesheets from the same site are loaded too, and other pages on the site show up in the page menu.</p>
+      <p class="hint">Your site's own address, for example https://zayne96.github.io/Landskroon_website/ or a github.com repo link. Works with GitHub Pages sites and raw.githubusercontent.com links. Stylesheets from the same site are loaded too, and other pages on the site show up in the page menu.</p>
     </div>
     <div class="ipane" data-ip="paste" hidden>
       <label>HTML<textarea id="impHtml" rows="8" spellcheck="false" placeholder="<!DOCTYPE html>..."></textarea></label>
@@ -296,6 +309,25 @@ input[type=range]:disabled{opacity:.3}
     </div>
     <p class="istat" id="istat" role="status"></p>
     <div class="row"><button class="tb" id="impCancel">Cancel</button><button class="tb pri" id="impGo">Import</button></div>
+  </div>
+</div>
+
+<div class="modal" id="pub" hidden>
+  <div class="dlg" role="dialog" aria-labelledby="pubH">
+    <h2 id="pubH">Publish to GitHub</h2>
+    <p class="hint">Commits your page to its repo in one commit. GitHub Pages then updates the live site, usually within a minute.</p>
+    <div class="ipane">
+      <div class="g2"><label>Repository<input class="in" id="pRepo" placeholder="Zayne96/Landskroon_website" spellcheck="false"></label><label>Branch<input class="in" id="pBranch" placeholder="default branch" spellcheck="false"></label></div>
+      <label>Page file in the repo<input class="in" id="pPath" placeholder="index.html" spellcheck="false"></label>
+      <label id="pCssL">Stylesheet file in the repo<input class="in" id="pCss" placeholder="css/style.css" spellcheck="false"></label>
+      <label class="chk" id="pAllL"><input type="checkbox" id="pAll" checked> Also publish the other pages you edited: <span id="pAllN"></span></label>
+      <label>Commit message<input class="in" id="pMsg" value="Update from Gridline"></label>
+      <label>GitHub token<input class="in" id="pTok" type="password" autocomplete="off" placeholder="github_pat_..." spellcheck="false"></label>
+      <label class="chk"><input type="checkbox" id="pRem" checked> Remember the token in this browser</label>
+      <p class="hint">Make a fine-grained token at <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>: give it only the repos you publish to, and set Repository permissions, Contents to Read and write. Gridline sends it only to api.github.com.</p>
+    </div>
+    <p class="istat" id="pStat" role="status"></p>
+    <div class="row"><button class="tb" id="pCancel">Cancel</button><button class="tb pri" id="pGo">Publish</button></div>
   </div>
 </div>
 
@@ -812,13 +844,15 @@ function adopt(D,keepPages){
   if(S&&S.url)pageDocs[S.url]=S;
   if(keepPages&&S&&S.cssMode==='link'&&D.cssMode==='link'&&S.cssBase&&S.cssBase===D.cssBase){D.classes=clone(S.classes);D.custom=S.custom;D.top=S.top;D.bps={...S.bps};D.reset=S.reset}
   if(keepPages&&S&&S.pages?.length)D.pages=S.pages;
-  S=D;sel=null;tgt=null;collapseDeep();loadHeadLinks();renderPages();hist=[];hi=-1;changed();
+  S=D;sel=null;tgt=null;collapseDeep();loadHeadLinks();renderPages();hist=[];hi=-1;changed();savePages();
   $('#leftNote').textContent=S.url?'Scripts and animations are kept but do not run on the canvas. Double-click text to edit it.':'Drag layers to reorder. Double-click text on the canvas to edit it. Work saves in this browser.'}
 function renderPages(){const s=$('#pagesel');const pg=S.pages||[];s.hidden=pg.length<2;if(pg.length<2)return;
   s.innerHTML=pg.map(u=>{let nm=u;try{const x=new URL(u);nm=x.pathname.split('/').filter(Boolean).pop()||'index.html';if(!/\./.test(nm))nm+='/'}catch(_){}return `<option value="${esc(u)}"${u===S.url?' selected':''}>${esc(nm)}</option>`}).join('')}
-$('#pagesel').addEventListener('change',async e=>{const u=e.target.value;if(u===S.url)return;
-  if(pageDocs[u]){const D=pageDocs[u];adopt(D,true);toast('Switched page');return}
-  toast('Loading page…');try{const {doc:D,warn}=await importSite({html:await fetchText(u),url:u});adopt(D,true);toast(warn[0]||'Page loaded')}catch(err){toast(`Couldn't load that page: ${err.message}`);renderPages()}});
+async function goPage(u){if(u===S.url)return;
+  if(pageDocs[u]){adopt(pageDocs[u],true);toast('Switched page');return}
+  toast('Loading page…');try{const {doc:D,warn}=await importSite({html:await fetchText(u),url:u});adopt(D,true);toast(warn[0]||'Page loaded')}catch(err){toast(`Couldn't load that page: ${err.message}`);renderPages()}}
+$('#pagesel').addEventListener('change',e=>goPage(e.target.value));
+function savePages(){try{const o={};for(const[u,d]of Object.entries(pageDocs))if(d!==S)o[u]=d;localStorage.setItem(KEY+'.pages',JSON.stringify(o))}catch(_){}}
 
 /* ---------- import dialog ---------- */
 let itab='url';
@@ -827,16 +861,18 @@ $('#impBtn').addEventListener('click',()=>{$('#imp').hidden=false;istat('');setT
 $('#impCancel').addEventListener('click',()=>{$('#imp').hidden=true});
 $('#imp').addEventListener('click',e=>{if(e.target.id==='imp')$('#imp').hidden=true});
 document.querySelectorAll('[data-it]').forEach(b=>b.addEventListener('click',()=>{itab=b.dataset.it;document.querySelectorAll('[data-it]').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('[data-ip]').forEach(p=>p.hidden=p.dataset.ip!==itab);istat('')}));
+const isSelf=h=>/<title>\s*Gridline Web Editor\s*<\/title>/i.test(h)&&/id="impBtn"/.test(h);
 const readFile=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsText(f)});
 function ghFix(u){const m=/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/?(?:tree\/([^/]+)\/?(.*))?$/i.exec(u);if(m)return `https://raw.githubusercontent.com/${m[1]}/${m[2]}/${m[3]||'main'}/${m[4]?m[4].replace(/\/?$/,'/'):''}index.html`;const b=/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/(.+)$/i.exec(u);if(b)return `https://raw.githubusercontent.com/${b[1]}/${b[2]}/${b[3]}`;return u}
 $('#impGo').addEventListener('click',async()=>{const go=$('#impGo');go.disabled=true;
   try{let res;
-    if(itab==='url'){let u=$('#impUrl').value.trim();if(!u){istat('Enter a page URL first.',true);return}if(!/^https?:/i.test(u))u='https://'+u;u=ghFix(u);istat('Loading '+u+' …');
+    if(itab==='url'){let u=$('#impUrl').value.trim();if(!u){istat('Enter a page URL first.',true);return}if(!/^https?:/i.test(u))u='https://'+u;try{const inner=new URL(u).searchParams.get('import');if(inner)u=inner}catch(_){}u=ghFix(u);istat('Loading '+u+' …');
       let html;try{html=await fetchText(u)}catch(e){istat(window.top!==window?"Couldn't reach that URL. The Claude preview blocks outside sites, so open Gridline on GitHub Pages to import from a URL, or use Paste or Files here.":`Couldn't load that URL (${e.message}). Check it opens in your browser, or use Paste or Files.`,true);return}
+      if(isSelf(html)){istat("That's the address of Gridline itself. Enter your site's address instead, for example https://zayne96.github.io/Landskroon_website/",true);return}
       res=await importSite({html,url:u})}
-    else if(itab==='paste'){const html=$('#impHtml').value;if(!html.trim()){istat('Paste some HTML first.',true);return}res=await importSite({html,css:$('#impCss').value,base:$('#impBase').value.trim()})}
+    else if(itab==='paste'){const html=$('#impHtml').value;if(!html.trim()){istat('Paste some HTML first.',true);return}if(isSelf(html)){istat("That's Gridline's own code. Paste your site's HTML instead.",true);return}res=await importSite({html,css:$('#impCss').value,base:$('#impBase').value.trim()})}
     else{const fs=[...$('#impFiles').files];const hf=fs.find(f=>/\.html?$/i.test(f.name)||f.type==='text/html');if(!hf){istat('Choose an .html file.',true);return}
-      const cssF=fs.filter(f=>/\.css$/i.test(f.name));const css=(await Promise.all(cssF.map(readFile))).join('\n\n');res=await importSite({html:await readFile(hf),css,base:$('#impBase2').value.trim()})}
+      const cssF=fs.filter(f=>/\.css$/i.test(f.name));const css=(await Promise.all(cssF.map(readFile))).join('\n\n');const fh=await readFile(hf);if(isSelf(fh)){istat("That's Gridline's own index.html. Choose your site's file instead.",true);return}res=await importSite({html:fh,css,base:$('#impBase2').value.trim()})}
     adopt(res.doc,false);$('#imp').hidden=true;
     toast(res.warn.length?res.warn.join(' '):`Imported ${res.doc.title}${res.doc.pages.length>1?`. ${res.doc.pages.length} pages found in the page menu.`:''}`)}
   catch(e){istat('Import failed: '+e.message,true)}finally{go.disabled=false}});
@@ -875,7 +911,7 @@ let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clea
 /* ---------- history and storage ---------- */
 let hist=[],hi=-1,qt=null,warned=false;
 const snap=()=>JSON.stringify(S);
-function commit(){clearTimeout(qt);qt=null;const s=snap();if(hist[hi]===s)return;hist=hist.slice(0,hi+1);hist.push(s);if(hist.length>80)hist.shift();hi=hist.length-1;save(s);updUndo()}
+function commit(){clearTimeout(qt);qt=null;let s=snap();if(hist[hi]===s)return;if(hi>=0&&!S.dirty){S.dirty=true;s=snap()}queueLive();hist=hist.slice(0,hi+1);hist.push(s);if(hist.length>80)hist.shift();hi=hist.length-1;save(s);updUndo()}
 function queue(){clearTimeout(qt);qt=setTimeout(commit,350)}
 function save(s){try{localStorage.setItem(KEY,s)}catch(_){if(!warned){warned=true;toast('Could not save in this browser. The page may be too big for local storage.')}}}
 function load(s){S=JSON.parse(s);if(!find(sel))sel=null;renderAll();save(s);updUndo()}
@@ -890,8 +926,8 @@ function select(id,fromTree){sel=id;tgt=null;markSel();renderLayers();buildPanel
 $('#crumbs').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)select(b.dataset.id,true)});
 
 /* ---------- toolbar ---------- */
-document.querySelectorAll('[data-bp]').forEach(b=>b.addEventListener('click',()=>{bp=b.dataset.bp;document.querySelectorAll('[data-bp]').forEach(x=>x.classList.toggle('on',x===b));frame.style.width=FRAMEW[bp];us.textContent=previewCSS();buildPanel();requestAnimationFrame(placeBadge)}));
-$('#pv').addEventListener('click',e=>{preview=!preview;e.currentTarget.classList.toggle('on',preview);frame.classList.toggle('pv',preview);shadow.querySelectorAll('[data-hov]').forEach(x=>x.removeAttribute('data-hov'));placeBadge()});
+document.querySelectorAll('[data-bp]').forEach(b=>b.addEventListener('click',()=>{bp=b.dataset.bp;document.querySelectorAll('[data-bp]').forEach(x=>x.classList.toggle('on',x===b));frame.style.width=FRAMEW[bp];liveF.style.width=FRAMEW[bp];us.textContent=previewCSS();buildPanel();requestAnimationFrame(placeBadge)}));
+$('#pv').addEventListener('click',e=>{live=!live;e.currentTarget.classList.toggle('on',live);app.classList.toggle('is-live',live);if(live)refreshLive();else{liveF.srcdoc='';$('#wread').textContent=Math.round(frame.clientWidth)+' px';placeBadge()}});
 $('#codeT').addEventListener('click',e=>{const on=app.classList.toggle('show-code');e.currentTarget.classList.toggle('on',on);if(on){refreshCode(true);cm&&setTimeout(()=>cm.refresh(),0)}requestAnimationFrame(placeBadge)});
 $('#startOver').addEventListener('click',e=>{e.stopPropagation();$('#pop').hidden=!$('#pop').hidden});
 document.addEventListener('click',e=>{if(!e.target.closest('#pop'))$('#pop').hidden=true});
@@ -899,6 +935,7 @@ $('#pop').addEventListener('click',e=>{const b=e.target.closest('[data-reset]');
 $('#mtabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;app.dataset.tab=b.dataset.tab;$('#mtabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
 document.addEventListener('keydown',e=>{const t=e.composedPath()[0];const typing=t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.closest?.('.CodeMirror'));const mod=e.metaKey||e.ctrlKey,k=e.key.toLowerCase();
   if(e.key==='Escape'&&!$('#imp').hidden){$('#imp').hidden=true;return}
+  if(e.key==='Escape'&&!$('#pub').hidden){$('#pub').hidden=true;return}
   if(mod&&k==='z'&&!typing){e.preventDefault();e.shiftKey?redo():undo();return}
   if(mod&&k==='y'&&!typing){e.preventDefault();redo();return}
   if(typing)return;
@@ -906,13 +943,82 @@ document.addEventListener('keydown',e=>{const t=e.composedPath()[0];const typing
   else if(mod&&k==='d'&&sel){e.preventDefault();act('dup')}
   else if(e.key==='Escape'&&sel){const f=find(sel);if(f?.p)select(f.p.id,true)}});
 
+/* ---------- live preview ---------- */
+let live=false,liveT=0;const liveF=$('#live');
+const escRe=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function liveDoc(){let html=fullPage();const base=S.url||S.base;
+  if(S.cssMode==='link'&&S.cssHref){let css=cssText();const cb=S.cssBase||base;if(cb)css=css.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g,(m,q,u)=>/^(data:|blob:|https?:|#|\/\/)/i.test(u.trim())?m:`url("${absU(u.trim(),cb)}")`);
+    const re=new RegExp(`<link[^>]*href=["']${escRe(S.cssHref)}["'][^>]*>`,'i');html=html.replace(re,()=>`<style data-gridline>\n${css.replace(/<\/style/gi,'<\\/style')}\n</style>`)}
+  if(base)html=html.replace(/<head([^>]*)>/i,m=>`${m}\n<base href="${escA(base)}">`);
+  const nav=`<script>(function(){document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href')||'';if(/^(mailto|tel|javascript):/i.test(h))return;if(h.charAt(0)==='#'){if(e.defaultPrevented)return;e.preventDefault();var t=h.length>1&&document.getElementById(decodeURIComponent(h.slice(1)));if(t)t.scrollIntoView({behavior:'smooth'});else window.scrollTo({top:0,behavior:'smooth'});return}e.preventDefault();e.stopImmediatePropagation();parent.postMessage({gridline:'nav',href:a.href},'*')},true)})();<\/script>`;
+  html=/<\/body>/i.test(html)?html.replace(/<\/body>(?![\s\S]*<\/body>)/i,nav+'\n</body>'):html+nav;
+  return html}
+function refreshLive(){if(!live)return;let y=0;try{y=liveF.contentWindow.scrollY||0}catch(_){}
+  liveF.onload=()=>{if(y)try{liveF.contentWindow.scrollTo(0,y);setTimeout(()=>{try{liveF.contentWindow.scrollTo(0,y)}catch(_){}},400)}catch(_){}};
+  liveF.srcdoc=liveDoc()}
+function queueLive(){if(!live)return;clearTimeout(liveT);liveT=setTimeout(refreshLive,600)}
+window.addEventListener('message',e=>{if(e.source!==liveF.contentWindow||e.data?.gridline!=='nav')return;let u=e.data.href;try{const x=new URL(u);x.hash='';x.search='';x.pathname=x.pathname.replace(/\/index\.html?$/i,'/');u=x.href}catch(_){}
+  if((S.pages||[]).includes(u))goPage(u);else toast('That link goes to '+e.data.href)});
+liveF.style.width=FRAMEW[bp];
+new ResizeObserver(()=>{if(live)$('#wread').textContent=Math.round(liveF.clientWidth)+' px'}).observe(liveF);
+
+/* ---------- publish ---------- */
+const TOKKEY='gridline.ghtoken';
+function ghTarget(u){try{const x=new URL(u);const segs=x.pathname.split('/').filter(Boolean);const file=x.pathname.endsWith('/')?'index.html':null;
+    if(/\.github\.io$/i.test(x.hostname)){const owner=x.hostname.split('.')[0];if(!segs.length)return {repo:`${owner}/${x.hostname}`,branch:'',path:'index.html'};
+      const rest=segs.slice(1);return {repo:`${owner}/${segs[0]}`,branch:'',path:(rest.length?rest.join('/')+(file?'/index.html':''):'index.html')}}
+    if(x.hostname==='raw.githubusercontent.com'&&segs.length>=4)return {repo:`${segs[0]}/${segs[1]}`,branch:segs[2],path:segs.slice(3).join('/')};}catch(_){}return null}
+const relPath=(href,page)=>{try{return decodeURIComponent(new URL(href,'https://x.invalid/'+page).pathname.slice(1))}catch(_){return href}};
+const otherDirty=()=>Object.values(pageDocs).filter(d=>d!==S&&d.dirty&&d.url&&ghTarget(d.url));
+function openPublish(){const t=S.url?ghTarget(S.url):null;const saved=(()=>{try{return JSON.parse(localStorage.getItem(KEY+'.pub')||'{}')}catch(_){return {}}})();
+  const key=t?.repo||'local';const pre=saved[key]||{};
+  $('#pRepo').value=pre.repo||t?.repo||'';$('#pBranch').value=pre.branch||t?.branch||'';$('#pPath').value=t?.path||pre.path||pageName();
+  const link=S.cssMode==='link'&&S.cssHref;$('#pCssL').hidden=!link;if(link)$('#pCss').value=relPath(S.cssHref.split('?')[0],$('#pPath').value);
+  const od=otherDirty();$('#pAllL').hidden=!od.length;$('#pAllN').textContent=od.map(d=>ghTarget(d.url).path).join(', ');
+  let tok='';try{tok=localStorage.getItem(TOKKEY)||''}catch(_){}$('#pTok').value=tok;
+  pstat(t?'':'This page was not imported from GitHub, so fill in the repo and file name.');$('#pub').hidden=false;setTimeout(()=>($('#pRepo').value?(tok?$('#pGo'):$('#pTok')):$('#pRepo')).focus(),30)}
+const pstat=(m,err,html)=>{const s=$('#pStat');if(html)s.innerHTML=m;else s.textContent=m;s.classList.toggle('err',!!err)};
+$('#pubBtn').addEventListener('click',openPublish);
+$('#pCancel').addEventListener('click',()=>{$('#pub').hidden=true});
+$('#pub').addEventListener('click',e=>{if(e.target.id==='pub')$('#pub').hidden=true});
+function ghErr(st,j,repo){if(st===401)return 'GitHub rejected the token. Check it was pasted in full and has not expired.';if(st===403||st===404)return `The token can't write to ${repo}, or the repo or branch doesn't exist. Check the token has access to this repo with Contents set to Read and write.`;if(st===409)return 'The branch changed while publishing. Try again.';return `GitHub said: ${j?.message||st}`}
+$('#pGo').addEventListener('click',async()=>{const go=$('#pGo');
+  const repo=$('#pRepo').value.trim().replace(/^https?:\/\/github\.com\//i,'').replace(/\.git$/,'').replace(/\/$/,'');let branch=$('#pBranch').value.trim();const path=$('#pPath').value.trim().replace(/^\/+/,'');const tok=$('#pTok').value.trim();const msg=$('#pMsg').value.trim()||'Update from Gridline';
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo))return pstat('Enter the repo as owner/name, for example Zayne96/Landskroon_website.',true);
+  if(!path)return pstat('Enter the page file name, for example index.html.',true);
+  if(!tok)return pstat('Paste a GitHub token first.',true);
+  try{if($('#pRem').checked)localStorage.setItem(TOKKEY,tok);else localStorage.removeItem(TOKKEY)}catch(_){}
+  const files=[{path,content:fullPage()}];
+  if(S.cssMode==='link'&&S.cssHref&&$('#pCss').value.trim())files.push({path:$('#pCss').value.trim().replace(/^\/+/,''),content:cssText()});
+  const others=$('#pAll').checked&&!$('#pAllL').hidden?otherDirty().filter(d=>ghTarget(d.url).repo===repo):[];
+  const keep=S;for(const d of others){S=d;files.push({path:ghTarget(d.url).path,content:fullPage()})}S=keep;
+  go.disabled=true;
+  const gh=async(pth,opt={})=>{const r=await fetch('https://api.github.com'+pth,{...opt,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+tok,'X-GitHub-Api-Version':'2022-11-28',...(opt.body?{'Content-Type':'application/json'}:{})}});let j=null;try{j=await r.json()}catch(_){}if(!r.ok)throw new Error(ghErr(r.status,j,repo));return j};
+  try{pstat('Connecting to GitHub…');
+    if(!branch)branch=(await gh(`/repos/${repo}`)).default_branch;
+    const ref=await gh(`/repos/${repo}/git/ref/heads/${encodeURIComponent(branch)}`);const parent=ref.object.sha;
+    const pc=await gh(`/repos/${repo}/git/commits/${parent}`);
+    pstat(`Uploading ${files.length} file${files.length>1?'s':''}…`);
+    const tree=await gh(`/repos/${repo}/git/trees`,{method:'POST',body:JSON.stringify({base_tree:pc.tree.sha,tree:files.map(f=>({path:f.path,mode:'100644',type:'blob',content:f.content}))})});
+    if(tree.sha===pc.tree.sha){pstat('Nothing to publish: the files on GitHub already match.');return}
+    const c=await gh(`/repos/${repo}/git/commits`,{method:'POST',body:JSON.stringify({message:msg,tree:tree.sha,parents:[parent]})});
+    await gh(`/repos/${repo}/git/refs/heads/${encodeURIComponent(branch)}`,{method:'PATCH',body:JSON.stringify({sha:c.sha})});
+    S.dirty=false;others.forEach(d=>d.dirty=false);save(snap());savePages();
+    try{const sv=JSON.parse(localStorage.getItem(KEY+'.pub')||'{}');sv[ghTarget(S.url||'')?.repo||'local']={repo,branch,path};localStorage.setItem(KEY+'.pub',JSON.stringify(sv))}catch(_){}
+    const liveUrl=S.url&&/\.github\.io/i.test(S.url)?S.url:'';
+    pstat(`Published ${files.map(f=>esc(f.path)).join(', ')} in commit <a href="${esc(c.html_url||`https://github.com/${repo}/commit/${c.sha}`)}" target="_blank" rel="noopener">${esc(c.sha.slice(0,7))}</a>. GitHub Pages usually updates within a minute${liveUrl?`: <a href="${esc(liveUrl)}" target="_blank" rel="noopener">open the live site</a>`:''}.`,false,true);
+    toast('Published to GitHub')}
+  catch(e){pstat(e.message||'Publishing failed.',true)}finally{go.disabled=false}});
+
 /* ---------- boot ---------- */
+try{Object.assign(pageDocs,JSON.parse(localStorage.getItem(KEY+'.pages')||'{}'))}catch(_){}
 initCode();
 let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')||JSON.parse(localStorage.getItem(KEY1)||'null')}catch(_){}
-S=saved&&saved.root&&saved.classes?upgrade(saved):starter();
+const selfImp=saved&&saved.title==='Gridline Web Editor'&&JSON.stringify(saved.root||{}).includes('"impBtn"');
+S=saved&&saved.root&&saved.classes&&!selfImp?upgrade(saved):starter();
 if(!saved)sel=S.root.children.find(n=>n.cls==='hero')?.children[0]?.children[0]?.id||null;
 loadHeadLinks();renderPages();renderAll();commit();
-const qp=new URLSearchParams(location.search).get('import');if(qp){$('#impUrl').value=qp;$('#impBtn').click();$('#impGo').click()}
+const qp=new URLSearchParams(location.search).get('import');if(qp){$('#impUrl').value=qp;$('#impBtn').click();$('#impGo').click();try{history.replaceState(null,'',location.pathname)}catch(_){}}
 }
 </script>
 </body>
