@@ -901,7 +901,7 @@ async function importSite({html,css='',url='',base=''}){
   return {doc:D,warn}}
 function adopt(D,keepPages){
   if(S&&S.url)pageDocs[S.url]=S;
-  if(keepPages&&S&&S.cssMode==='link'&&D.cssMode==='link'&&S.cssBase&&S.cssBase===D.cssBase){D.classes=clone(S.classes);D.custom=S.custom;D.top=S.top;D.bps={...S.bps};D.reset=S.reset}
+  if(keepPages&&S&&S.cssMode==='link'&&D.cssMode==='link'&&S.cssBase&&S.cssBase.split('?')[0]===String(D.cssBase||'').split('?')[0]){D.classes=clone(S.classes);D.custom=S.custom;D.top=S.top;D.bps={...S.bps};D.reset=S.reset}
   if(keepPages&&S&&S.pages?.length)D.pages=S.pages;
   S=D;sel=null;tgt=null;collapseDeep();loadHeadLinks();renderPages();hist=[];hi=-1;changed();savePages();
   if(hasRb())rbManifest().then(()=>{renderCanvas();buildPanel()}).catch(()=>{});
@@ -1050,9 +1050,14 @@ $('#pGo').addEventListener('click',async()=>{const go=$('#pGo');
   if(!tok)return pstat('Paste a GitHub token first.',true);
   try{if($('#pRem').checked)localStorage.setItem(TOKKEY,tok);else localStorage.removeItem(TOKKEY)}catch(_){}
   const depth=p=>'../'.repeat(Math.max(0,p.split('/').length-1));
+  const others0=$('#pAll').checked&&!$('#pAllL').hidden?otherDirty().filter(d=>ghTarget(d.url).repo===repo):[];
+  if(S.cssMode==='link'&&S.cssHref&&$('#pCss').value.trim()){const t=new Date(),z=x=>String(x).padStart(2,'0');const stamp=`${t.getFullYear()}${z(t.getMonth()+1)}${z(t.getDate())}${z(t.getHours())}${z(t.getMinutes())}${z(t.getSeconds())}`;
+    const nq=u=>String(u||'').split('?')[0];const main=nq(S.cssBase);
+    for(const d of [S,...others0]){if(d.cssMode!=='link'||!d.cssHref||nq(d.cssBase)!==main)continue;const old=d.cssHref,nu=nq(old)+'?v='+stamp;
+      d.head=d.head.split(`href="${old}"`).join(`href="${nu}"`).split(`href='${old}'`).join(`href='${nu}'`);d.cssHref=nu;d.cssBase=nq(d.cssBase)+'?v='+stamp}}
   const files=[{path,content:fullPage({rbSrc:depth(path)+'rb/rb.js'})}];
   if(S.cssMode==='link'&&S.cssHref&&$('#pCss').value.trim())files.push({path:$('#pCss').value.trim().replace(/^\/+/,''),content:cssText()});
-  const others=$('#pAll').checked&&!$('#pAllL').hidden?otherDirty().filter(d=>ghTarget(d.url).repo===repo):[];
+  const others=others0;
   const keep=S;const rbUsed=new Set();const collect=()=>walk(S.root,x=>{if(x.rb)rbUsed.add(x.rb)});collect();
   for(const d of others){S=d;const pp=ghTarget(d.url).path;files.push({path:pp,content:fullPage({rbSrc:depth(pp)+'rb/rb.js'})});collect()}S=keep;
   if(rbUsed.size){try{pstat('Adding React Bits files…');const m=await rbManifest();const need=new Set([...m.core,'LICENSE-react-bits.md']);for(const nm of rbUsed)(m.byName[nm]?.files||[]).forEach(f=>need.add(f));
