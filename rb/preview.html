@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>React Bits preview</title>
+<style>
+html,body{margin:0;height:100%;background:#0b0b0d;color:#f4f4f6;font-family:Inter,system-ui,sans-serif}
+body.light{background:#f4f2ee;color:#111}
+#s{position:relative;width:100%;height:100%;overflow:hidden;display:grid;place-items:center}
+#s.text #m{font-size:var(--fs,48px);font-weight:600;line-height:1.1;padding:24px;text-align:center;width:100%;box-sizing:border-box}
+#s.text.fill #m{align-self:stretch;min-height:var(--mh,300px);display:grid;place-items:center}
+#s.bg #m{position:absolute;inset:0}
+#err{position:absolute;left:12px;bottom:12px;font:13px/1.4 monospace;color:#ff8a8a;max-width:90%}
+</style>
+</head>
+<body>
+<div id="s"><div id="m"></div><div id="err"></div></div>
+<script type="module">
+const q = new URLSearchParams(location.search);
+const name = q.get('c');
+const s = document.getElementById('s'), m = document.getElementById('m');
+window.addEventListener('error', e => { document.getElementById('err').textContent = String(e.message || e); });
+const mf = await (await fetch('manifest.json')).json();
+const c = mf.components.find(x => x.name === name);
+if (!c) { m.textContent = 'Unknown component'; } else {
+  let props = JSON.parse(JSON.stringify(c.sample).split('__RB__/').join(new URL('./', location.href).href));
+  if (c.children != null) props.children = c.children;
+  if (q.get('p')) { try { props = JSON.parse(q.get('p')); } catch (e) {} }
+  s.className = (c.category === 'Backgrounds' ? 'bg' : 'text') + (c.fill ? ' fill' : '');
+  if (c.minH) s.style.setProperty('--mh', c.minH + 'px');
+  if (c.box && c.box.fontSize) s.style.setProperty('--fs', typeof c.box.fontSize === 'number' ? c.box.fontSize + 'px' : c.box.fontSize);
+  m.setAttribute('data-rb', name);
+  m.setAttribute('data-props', JSON.stringify(props));
+  await import('./rb.js');
+  window.addEventListener('message', e => { if (e.data && e.data.rbProps) window.GridlineRB.update(m, e.data.rbProps); });
+}
+</script>
+</body>
+</html>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gridline Web Editor</title>
-<meta name="claude:search" content="A lightweight visual web design editor in the spirit of Webflow. Build pages or import an existing site from a URL, files or pasted code, preview it live with its scripts running and publish it to GitHub. Click elements on a live canvas and style them with padding and margin sliders, a box model widget, font, colour, layout, border and shadow controls across four breakpoints. A two-way code editor keeps HTML, CSS and head code in sync with the canvas, and pages can be copied or downloaded. Dark editor chrome with layers panel, canvas and style panel.">
+<meta name="claude:search" content="A lightweight visual web design editor in the spirit of Webflow. Build pages or import an existing site from a URL, files or pasted code, add animated text and background components from a built-in React Bits library, preview it live with its scripts running and publish it to GitHub. Click elements on a live canvas and style them with padding and margin sliders, a box model widget, font, colour, layout, border and shadow controls across four breakpoints. A two-way code editor keeps HTML, CSS and head code in sync with the canvas, and pages can be copied or downloaded. Dark editor chrome with layers panel, canvas and style panel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=DM+Sans:wght@300..800&family=Manrope:wght@300..800&family=Space+Grotesk:wght@300..700&family=Poppins:wght@400;500;600;700;800&family=Syne:wght@400..800&family=Archivo+Black&family=Playfair+Display:wght@400..900&family=Fraunces:wght@300..900&family=Lora:wght@400..700&family=DM+Serif+Display&family=JetBrains+Mono:wght@300..800&display=swap" rel="stylesheet">
@@ -121,6 +121,7 @@ button{cursor:pointer}
     <button data-add="button"><svg viewBox="0 0 16 16"><rect x="1.5" y="4.5" width="13" height="7" rx="3.5"/></svg>Button</button>
     <button data-add="link"><svg viewBox="0 0 16 16"><path d="M7 9.5l2-3M6 6.5L4.8 7.7a2.4 2.4 0 003.5 3.5L9.5 10M10 9.5l1.2-1.2a2.4 2.4 0 00-3.5-3.5L6.5 6"/></svg>Text link</button>
     <button data-add="image"><svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="1"/><circle cx="5.5" cy="6" r="1.3"/><path d="M2 12l4-3.5 3 2.5 2-1.5 3 2.5"/></svg>Image</button>
+    <button class="rbopen" data-rbopen title="Browse animated components from React Bits"><svg viewBox="0 0 16 16"><path d="M8 1.5l1.7 4.3 4.3 1.7-4.3 1.7L8 13.5 6.3 9.2 2 7.5l4.3-1.7z"/></svg>React Bits library</button>
   </div>
   <div class="ph"><span>Layers</span>
     <button class="ib" data-act="up" title="Move up" aria-label="Move up"><svg viewBox="0 0 16 16"><path d="M8 13V3M4.5 6.5L8 3l3.5 3.5"/></svg></button>
@@ -264,6 +265,39 @@ input[type=range]:disabled{opacity:.3}
 .chk{display:flex!important;align-items:center;gap:8px;color:var(--ink)!important}
 .chk input{width:18px;height:18px;accent-color:var(--acc)}
 .dlg a{color:#8fb0ff}
+.rbopen{grid-column:1/-1;justify-content:center;border-color:color-mix(in srgb,var(--acc) 60%,var(--line))!important;background:color-mix(in srgb,var(--acc) 16%,var(--pan2))!important}
+.rbopen svg{stroke:#8fb0ff!important}
+.rbdlg{width:min(1240px,100%);height:min(88vh,920px);max-height:none;overflow:hidden;grid-template-rows:auto minmax(0,1fr) auto}
+.rbhd{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.rbhd h2{margin-right:6px}
+.rbhd .in{width:240px;height:34px}
+.rbcats{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+.rbcats button{height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--mut)}
+.rbcats button.on{background:var(--ink);color:#111;border-color:var(--ink)}
+.rbbody{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;min-height:0}
+.rbgrid{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:10px;align-content:start;padding:2px 6px 2px 2px}
+.rbcard{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0;overflow:hidden;text-align:left;display:block}
+.rbcard img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#0b0b0d}
+.rbcard span{display:flex;justify-content:space-between;gap:6px;padding:7px 9px;font-weight:500}
+.rbcard em{font-style:normal;color:var(--mut);font-size:12px}
+.rbcard:hover{border-color:#4a4a55}
+.rbcard.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.rbside{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto}
+.rbside iframe{width:100%;aspect-ratio:16/10;border:0;border-radius:8px;background:#0b0b0d;flex:none}
+.rbside h3{margin:0;font-size:20px}
+.rbmeta{display:flex;flex-wrap:wrap;gap:6px}
+.rbmeta span{font:12px 'JetBrains Mono',monospace;color:var(--mut);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:2px 6px}
+.rbmeta span.warn{color:var(--inh);border-color:color-mix(in srgb,var(--inh) 40%,transparent)}
+.rbprops{margin:0;padding:0;list-style:none;display:grid;gap:6px;color:var(--mut)}
+.rbprops b{color:var(--ink);font-weight:500;font-family:'JetBrains Mono',monospace;font-size:12px}
+.rbfoot{margin:0}
+.rbfoot a{color:#8fb0ff}
+.rbempty{grid-column:1/-1;color:var(--mut);padding:30px;text-align:center}
+.rbset .fld{grid-template-columns:96px minmax(0,1fr)}
+.rbset .fld label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rbset .fld label.set{color:#8fb0ff}
+.rbset input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);justify-self:start}
+@media (max-width:900px){.rbbody{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.rbside{order:-1;max-height:44vh}.rbhd .in{width:100%}}
 .istat{min-height:20px;color:var(--mut);margin:0}
 .istat.err{color:var(--bad)}
 @media (max-width:900px){
@@ -328,6 +362,14 @@ input[type=range]:disabled{opacity:.3}
     </div>
     <p class="istat" id="pStat" role="status"></p>
     <div class="row"><button class="tb" id="pCancel">Cancel</button><button class="tb pri" id="pGo">Publish</button></div>
+  </div>
+</div>
+
+<div class="modal" id="rbm" hidden>
+  <div class="dlg rbdlg" role="dialog" aria-labelledby="rbH">
+    <div class="rbhd"><h2 id="rbH">React Bits</h2><input class="in" id="rbq" type="search" placeholder="Search components" aria-label="Search components"><div class="rbcats" id="rbcats"></div><button class="tb" id="rbX">Close</button></div>
+    <div class="rbbody"><div class="rbgrid" id="rbgrid"></div><aside class="rbside" id="rbside"></aside></div>
+    <p class="hint rbfoot">Components from <a href="https://reactbits.dev" target="_blank" rel="noopener">React Bits</a> by David Haz, under MIT + Commons Clause: free to use in your sites and client work, not to resell as components.</p>
   </div>
 </div>
 
@@ -417,6 +459,12 @@ gl-raw{display:none!important}
 [contenteditable]{outline:2px solid #f5a524!important;cursor:text}
 :host(.pv) [data-hov],:host(.pv) [data-sel]{outline:none!important}
 :host(.pv) .__empty:empty{background:none}
+[data-rb]{position:relative}
+[data-rb].__rbtext{min-height:1.2em}
+[data-rb].__rbfill,[data-rb].__rbbgw{min-height:120px}
+.__rbbg{position:absolute;inset:0;background:#0b0b0d center/cover no-repeat;pointer-events:none}
+.__rbchip{position:absolute;left:6px;top:6px;z-index:3;font:600 11px/18px Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;background:#4d7cff;color:#fff;padding:0 6px;border-radius:4px;pointer-events:none;white-space:nowrap}
+.__rbtxt{display:block;pointer-events:none}
 </style><style id="us"></style>`;
 const us=shadow.getElementById('us');
 let rootEl=null;
@@ -425,7 +473,7 @@ let rootEl=null;
 const walk=(n,f,p=null,i=0,d=0)=>{f(n,p,i,d);(n.children||[]).forEach((c,j)=>walk(c,f,n,j,d+1))};
 const find=id=>{let r=null;if(id&&S)walk(S.root,(n,p,i)=>{if(n.id===id)r={n,p,i}});return r};
 const contains=(a,b)=>{let x=false;walk(a,n=>{if(n===b)x=true});return x};
-const kind=n=>n.tag==='#raw'?'raw':n.html!=null?'rich':n.text!=null?'text':VOID.has(n.tag)?'void':'box';
+const kind=n=>n.rb?'rb':n.tag==='#raw'?'raw':n.html!=null?'rich':n.text!=null?'text':VOID.has(n.tag)?'void':'box';
 const isBox=n=>n===S.root||kind(n)==='box';
 const cur=()=>find(sel)?.n||null;
 const reid=n=>{n.id=nid();(n.children||[]).forEach(reid);return n};
@@ -550,6 +598,7 @@ function build(n){
     if(n.text!=null)String(n.text).split('\n').forEach((line,i)=>{if(i)el.appendChild(document.createElement('br'));el.appendChild(document.createTextNode(line))});
     else if(n.html!=null){el.innerHTML=n.html;el.querySelectorAll('script').forEach(s=>s.remove());if(S.base)el.querySelectorAll('[src],[srcset],[poster]').forEach(x=>{for(const a of['src','poster'])if(x.hasAttribute(a))x.setAttribute(a,absU(x.getAttribute(a),S.base))})}}
   el.dataset.id=n.id;
+  if(n.rb)rbPlaceholder(el,n);
   if(!root&&n.gl&&kind(n)==='box'&&!n.children.length)el.classList.add('__empty');
   (n.children||[]).forEach((c,i)=>{if(i&&c.sp!==false)el.appendChild(document.createTextNode(' '));el.appendChild(build(c))});
   return el}
@@ -669,6 +718,11 @@ function buildPanel(){const n=cur();const sc=$('#right').scrollTop;
     st+=`<div class="fld"><span class="lb" style="cursor:default">Breakpoints</span><div class="bps"><input class="in" id="bp-t" value="${S.bps.t}" inputmode="numeric" aria-label="Tablet max width" title="Tablet max width"><input class="in" id="bp-l" value="${S.bps.l}" inputmode="numeric" aria-label="Mobile landscape max width" title="Mobile landscape max width"><input class="in" id="bp-m" value="${S.bps.m}" inputmode="numeric" aria-label="Mobile portrait max width" title="Mobile portrait max width"></div></div>`;
     st+=`<div class="fld ta"><label for="f-attrs">Body attributes</label><textarea class="in mono" id="f-attrs" spellcheck="false" placeholder='data-theme="dark"'>${esc(Object.entries(n.attrs||{}).map(([a,v])=>v===''?a:`${a}="${String(v).replace(/"/g,'&quot;')}"`).join('\n'))}</textarea></div>`;
     st+=`<p class="hint">Stylesheet: ${S.cssMode==='link'?`linked file <b>${esc(S.cssHref)}</b>. Edit it in the CSS tab.`:'inside the page.'}${S.url?` Imported from ${esc(S.url)}.`:''}</p>`;
+  }else if(k==='rb'){
+    const c=RBM?.byName?.[n.rb];
+    st+=`<div class="fld"><label for="f-class">Classes</label><input class="in" id="f-class" value="${esc(ac.join(' '))}" spellcheck="false"></div>`;
+    st+=`<p class="hint">React Bits component <b>${esc(n.rb)}</b>${c?` · ${c.category==='Backgrounds'?'background':'text animation'}${c.webgpu?' · needs WebGPU (Chrome, Edge)':''} · <a href="https://reactbits.dev/${esc(c.slug)}" target="_blank" rel="noopener" style="color:#8fb0ff">docs</a>`:''}. It runs in Live preview and on your published site.</p>`;
+    st+=`<div class="fld ta"><label for="f-attrs">Attributes</label><textarea class="in mono" id="f-attrs" spellcheck="false">${esc(attrLines({attrs:Object.fromEntries(Object.entries(n.attrs).filter(([k])=>k!=='data-rb'&&k!=='data-props'))}))}</textarea></div>`;
   }else if(k==='raw'){
     st+=`<p class="hint">Code Gridline keeps as it is, like scripts and comments. It doesn't run on the canvas but stays in your exported page.</p><textarea class="in mono" id="f-raw" rows="10" spellcheck="false" aria-label="Code">${esc(n.raw)}</textarea>`;
   }else{
@@ -684,6 +738,7 @@ function buildPanel(){const n=cur();const sc=$('#right').scrollTop;
     st+=`<div class="fld ta"><label for="f-attrs">Attributes</label><textarea class="in mono" id="f-attrs" spellcheck="false" placeholder='id="about"&#10;data-reveal'>${esc(attrLines(n))}</textarea></div>`;
   }
   h+=sec('Element',st);
+  if(k==='rb')h+=rbSettings(n);
   if(k!=='raw'){
     h+=`<div class="bpn">Styling <b>${tcls()?'.'+esc(tcls()).replace(/^\.body$/,'body'):'a new class'}</b> on <b>${BPL[bp]}</b>${bp==='d'?', the base for all screens.':` (${S.bps[bp]}px and below). Amber values come from wider screens.`}</div>`;
     const disp=eff('display')||'';
@@ -740,7 +795,7 @@ panel.addEventListener('change',e=>{onCtl(e);const n=cur(),t=e.target;if(!n)retu
     n.cls=list[0]||'';n.extra=list.slice(1);tgt=n.cls;changed()}
   else if(t.id==='f-tag'){n.tag=t.value;changed()}
   else if(t.id==='f-file'&&t.files[0]){const fr=new FileReader();fr.onload=()=>{n.attrs.src=fr.result;changed()};fr.readAsDataURL(t.files[0])}
-  else if(t.id==='f-attrs'){const keep={};if(n!==S.root)for(const a of['href','src','alt'])if(n.attrs[a]!=null)keep[a]=n.attrs[a];n.attrs={...keep,...parseAttrs(t.value)};changed()}
+  else if(t.id==='f-attrs'){const keep={};if(n!==S.root)for(const a of['href','src','alt','data-rb','data-props'])if(n.attrs[a]!=null)keep[a]=n.attrs[a];n.attrs={...keep,...parseAttrs(t.value)};changed()}
   else if(t.id==='f-raw'){n.raw=t.value;changed()}
   else if(t.id==='f-html'){n.html=t.value;changed()}
   else if(/^bp-[tlm]$/.test(t.id)){const v=parseInt(t.value,10);if(v>0){S.bps[t.id.slice(3)]=v;updateCSS();buildPanel();queue()}}
@@ -766,9 +821,10 @@ panel.addEventListener('pointerup',()=>{if(!scrub)return;if(!scrub.moved){scrub.
 
 /* ---------- HTML: export ---------- */
 const escT=s=>esc(s).replace(/&#39;/g,"'").replace(/\u00a0/g,'&nbsp;').replace(/\n/g,'<br>');
-const attrStr=(o,cls)=>{const parts=[];if(cls)parts.push(`class="${escA(cls)}"`);for(const[k,v]of Object.entries(o||{}))if(k!=='class'||!cls)parts.push(v===''?k:`${k}="${escA(v)}"`);return parts.length?' '+parts.join(' '):''};
+const attrStr=(o,cls)=>{const parts=[];if(cls)parts.push(`class="${escA(cls)}"`);for(const[k,v]of Object.entries(o||{}))if(k!=='class'||!cls)parts.push(v===''?k:(String(v).includes('"')&&!String(v).includes("'"))?`${k}='${String(v).replace(/&/g,'&amp;')}'`:`${k}="${escA(v)}"`);return parts.length?' '+parts.join(' '):''};
 function htmlOut(n,d){const pad='  '.repeat(d);
   if(n.tag==='#raw')return pad+n.raw.trim();
+  if(n.rb){const a=attrStr(n.attrs,allCls(n).join(' '));const t=rbText(n);return `${pad}<${n.tag}${a}>${t?escT(t):''}</${n.tag}>`}
   const a=attrStr(n.attrs,allCls(n).join(' '));
   if(VOID.has(n.tag))return `${pad}<${n.tag}${a}>`;
   if(n.text!=null)return `${pad}<${n.tag}${a}>${escT(n.text)}</${n.tag}>`;
@@ -779,12 +835,13 @@ function kids(list,d){let s='';list.forEach((c,i)=>{const h=htmlOut(c,d);s+=i===
 const bodyHTML=()=>kids(S.root.children,0);
 function gfLink(){const fams=new Set();for(const v of Object.values(S.classes))for(const b of BPO){const f=v?.[b]?.['font-family'];if(f){const x=FONTS.find(y=>y[0]===fname(f));if(x&&x[2]&&!(S.head||'').includes('family='+x[2].split(':')[0]))fams.add(x[2])}}
   return fams.size?`<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link href="https://fonts.googleapis.com/css2?${[...fams].map(f=>'family='+f).join('&')}&display=swap" rel="stylesheet">`:''}
-function fullPage(){let head=S.head||'';const title=`<title>${esc(S.title||'Untitled page')}</title>`;
+function fullPage(o={}){let head=S.head||'';const title=`<title>${esc(S.title||'Untitled page')}</title>`;
   head=head.includes('<!--gl:title-->')?head.replace('<!--gl:title-->',title):head+'\n'+title;
   const fl=gfLink();head=head.includes('<!--gl:fonts-->')?head.replace('<!--gl:fonts-->',fl):(fl?head+'\n'+fl:head);
   const css=S.cssMode==='inline'?`<style>\n${cssText().trim()}\n</style>`:'';head=head.includes('<!--gl:style-->')?head.replace('<!--gl:style-->',css):(css?head+'\n'+css:head);
   head=head.split('\n').filter(l=>l.trim()).join('\n');
-  return `<!DOCTYPE html>\n<html${attrStr(S.htmlAttrs)}>\n<head>\n${head}\n</head>\n<body${attrStr(S.root.attrs)}>\n${bodyHTML()}\n</body>\n</html>\n`}
+  const rbs=hasRb()?`\n<script type="module" src="${escA(o.rbSrc||RBBASE+'rb.js')}"><\/script>`:'';
+  return `<!DOCTYPE html>\n<html${attrStr(S.htmlAttrs)}>\n<head>\n${head}\n</head>\n<body${attrStr(S.root.attrs)}>\n${bodyHTML()}${rbs}\n</body>\n</html>\n`}
 
 /* ---------- HTML: import ---------- */
 function conv(node,prevWs){
@@ -792,7 +849,9 @@ function conv(node,prevWs){
   if(node.nodeType===3){if(!node.data.trim())return null;return {id:nid(),tag:'#raw',raw:esc(node.data.trim()),children:[],sp:prevWs}}
   if(node.nodeType!==1)return null;
   const tag=node.tagName.toLowerCase();
+  if(tag==='script'&&/(^|\/)rb\/rb\.js(\?|$)/.test(node.getAttribute('src')||''))return null;
   if(RAWT.has(tag))return {id:nid(),tag:'#raw',raw:node.outerHTML,children:[],sp:prevWs};
+  if(node.hasAttribute('data-rb')){const at={};for(const a of node.attributes)if(a.name!=='class'&&a.name!=='data-rb-ready')at[a.name]=a.value;const cl=(node.getAttribute('class')||'').split(/\s+/).filter(Boolean);return {id:nid(),tag,cls:cl[0]||'',extra:cl.slice(1),attrs:at,children:[],rb:node.getAttribute('data-rb'),sp:prevWs}}
   const attrs={};for(const a of node.attributes)if(a.name!=='class')attrs[a.name]=a.value;
   const cl=(node.getAttribute('class')||'').split(/\s+/).filter(Boolean);
   const n={id:nid(),tag,cls:cl[0]||'',extra:cl.slice(1),attrs,children:[]};if(prevWs===false)n.sp=false;
@@ -845,6 +904,7 @@ function adopt(D,keepPages){
   if(keepPages&&S&&S.cssMode==='link'&&D.cssMode==='link'&&S.cssBase&&S.cssBase===D.cssBase){D.classes=clone(S.classes);D.custom=S.custom;D.top=S.top;D.bps={...S.bps};D.reset=S.reset}
   if(keepPages&&S&&S.pages?.length)D.pages=S.pages;
   S=D;sel=null;tgt=null;collapseDeep();loadHeadLinks();renderPages();hist=[];hi=-1;changed();savePages();
+  if(hasRb())rbManifest().then(()=>{renderCanvas();buildPanel()}).catch(()=>{});
   $('#leftNote').textContent=S.url?'Scripts and animations are kept but do not run on the canvas. Double-click text to edit it.':'Drag layers to reorder. Double-click text on the canvas to edit it. Work saves in this browser.'}
 function renderPages(){const s=$('#pagesel');const pg=S.pages||[];s.hidden=pg.length<2;if(pg.length<2)return;
   s.innerHTML=pg.map(u=>{let nm=u;try{const x=new URL(u);nm=x.pathname.split('/').filter(Boolean).pop()||'index.html';if(!/\./.test(nm))nm+='/'}catch(_){}return `<option value="${esc(u)}"${u===S.url?' selected':''}>${esc(nm)}</option>`}).join('')}
@@ -936,6 +996,7 @@ $('#mtabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');
 document.addEventListener('keydown',e=>{const t=e.composedPath()[0];const typing=t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.closest?.('.CodeMirror'));const mod=e.metaKey||e.ctrlKey,k=e.key.toLowerCase();
   if(e.key==='Escape'&&!$('#imp').hidden){$('#imp').hidden=true;return}
   if(e.key==='Escape'&&!$('#pub').hidden){$('#pub').hidden=true;return}
+  if(e.key==='Escape'&&!$('#rbm').hidden){$('#rbm').hidden=true;return}
   if(mod&&k==='z'&&!typing){e.preventDefault();e.shiftKey?redo():undo();return}
   if(mod&&k==='y'&&!typing){e.preventDefault();redo();return}
   if(typing)return;
@@ -988,10 +1049,15 @@ $('#pGo').addEventListener('click',async()=>{const go=$('#pGo');
   if(!path)return pstat('Enter the page file name, for example index.html.',true);
   if(!tok)return pstat('Paste a GitHub token first.',true);
   try{if($('#pRem').checked)localStorage.setItem(TOKKEY,tok);else localStorage.removeItem(TOKKEY)}catch(_){}
-  const files=[{path,content:fullPage()}];
+  const depth=p=>'../'.repeat(Math.max(0,p.split('/').length-1));
+  const files=[{path,content:fullPage({rbSrc:depth(path)+'rb/rb.js'})}];
   if(S.cssMode==='link'&&S.cssHref&&$('#pCss').value.trim())files.push({path:$('#pCss').value.trim().replace(/^\/+/,''),content:cssText()});
   const others=$('#pAll').checked&&!$('#pAllL').hidden?otherDirty().filter(d=>ghTarget(d.url).repo===repo):[];
-  const keep=S;for(const d of others){S=d;files.push({path:ghTarget(d.url).path,content:fullPage()})}S=keep;
+  const keep=S;const rbUsed=new Set();const collect=()=>walk(S.root,x=>{if(x.rb)rbUsed.add(x.rb)});collect();
+  for(const d of others){S=d;const pp=ghTarget(d.url).path;files.push({path:pp,content:fullPage({rbSrc:depth(pp)+'rb/rb.js'})});collect()}S=keep;
+  if(rbUsed.size){try{pstat('Adding React Bits files…');const m=await rbManifest();const need=new Set([...m.core,'LICENSE-react-bits.md']);for(const nm of rbUsed)(m.byName[nm]?.files||[]).forEach(f=>need.add(f));
+      for(const f of need){const r=await fetch(RBBASE+f);if(!r.ok)throw new Error(`Couldn't read ${f} from Gridline (${r.status})`);files.push({path:'rb/'+f,content:await r.text()})}}
+    catch(e){pstat(e.message,true);return}}
   go.disabled=true;
   const gh=async(pth,opt={})=>{const r=await fetch('https://api.github.com'+pth,{...opt,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+tok,'X-GitHub-Api-Version':'2022-11-28',...(opt.body?{'Content-Type':'application/json'}:{})}});let j=null;try{j=await r.json()}catch(_){}if(!r.ok)throw new Error(ghErr(r.status,j,repo));return j};
   try{pstat('Connecting to GitHub…');
@@ -1010,6 +1076,80 @@ $('#pGo').addEventListener('click',async()=>{const go=$('#pGo');
     toast('Published to GitHub')}
   catch(e){pstat(e.message||'Publishing failed.',true)}finally{go.disabled=false}});
 
+/* ---------- React Bits ---------- */
+const RBBASE=(()=>{const h=location.hostname;return (/github\.io$|^localhost$|^127\./.test(h)?new URL('rb/',location.href).href:'https://zayne96.github.io/gridline/rb/')})();
+let RBM=null,rbLoading=null;
+function rbManifest(){if(RBM)return Promise.resolve(RBM);return rbLoading||(rbLoading=fetch(RBBASE+'manifest.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(m=>{m.byName=Object.fromEntries(m.components.map(c=>[c.name,c]));RBM=m;return m}).catch(e=>{rbLoading=null;throw e}))}
+const hasRb=()=>{let f=false;walk(S.root,n=>{if(n.rb)f=true});return f};
+const rbProps=n=>{try{return JSON.parse(n.attrs['data-props']||'{}')}catch(_){return {}}};
+const rbText=n=>{const p=rbProps(n);const c=RBM?.byName?.[n.rb];if(c&&c.category==='Backgrounds')return '';const t=p.text??p.children;return typeof t==='string'?t:Array.isArray(t)&&typeof t[0]==='string'?t[0]:''};
+const rbKebab=s=>s.replace(/([a-z0-9])([A-Z])/g,'$1-$2').replace(/([A-Z])([A-Z][a-z])/g,'$1-$2').toLowerCase();
+function rbPlaceholder(el,n){const c=RBM?.byName?.[n.rb];const bg=c?c.category==='Backgrounds':!rbText(n);
+  el.classList.add(bg?'__rbbgw':c?.fill?'__rbfill':'__rbtext');
+  if(bg){const b=document.createElement('div');b.className='__rbbg';b.style.backgroundImage=`url("${RBBASE}thumbs/${encodeURIComponent(n.rb)}.webp")`;el.appendChild(b)}
+  else{const t=document.createElement('span');t.className='__rbtxt';t.textContent=rbText(n)||n.rb;el.appendChild(t)}
+  const chip=document.createElement('span');chip.className='__rbchip';chip.textContent='React Bits · '+n.rb;el.appendChild(chip)}
+function rbSample(c){const p=JSON.parse(JSON.stringify(c.sample).split('__RB__/').join(RBBASE));if(c.children!=null&&p.children==null)p.children=c.children;return p}
+function rbInsert(c){
+  const cls='rb-'+rbKebab(c.name);const bg=c.category==='Backgrounds';
+  if(!S.classes[cls])S.classes[cls]={d:bg?{position:'relative',width:'100%',height:(c.height||500)+'px',overflow:'hidden'}:c.fill?{position:'relative',width:'100%','min-height':(c.minH||300)+'px'}:{'font-size':(c.box&&c.box.fontSize?(typeof c.box.fontSize==='number'?c.box.fontSize+'px':c.box.fontSize):'48px'),'font-weight':'600','line-height':'1.1'}};
+  const n={id:nid(),tag:'div',cls,extra:[],attrs:{'data-rb':c.name,'data-props':JSON.stringify(rbSample(c))},children:[],gl:1,rb:c.name};
+  const f=find(sel)||{n:S.root};
+  if(isBox(f.n)){f.n.children.push(n);collapsed.delete(f.n.id)}else f.p.children.splice(f.i+1,0,n);
+  sel=n.id;changed();elOf(sel)?.scrollIntoView({block:'nearest',behavior:'smooth'});
+  toast(`Added ${c.name}. Turn on Live preview to see it run.`)}
+/* settings panel */
+function rbSettings(n){const c=RBM?.byName?.[n.rb];
+  if(!c){rbManifest().then(()=>{if(cur()===n)buildPanel()}).catch(()=>{});return sec('Component settings','<p class="hint">Loading settings…</p>')}
+  const p=rbProps(n);let h='';
+  const val=pr=>p[pr.name]!==undefined?p[pr.name]:pr.default;
+  const lbl=pr=>`<label for="rbp-${esc(pr.name)}" title="${esc(pr.description||'')}" class="${p[pr.name]!==undefined?'set':''}">${esc(pr.name)}</label>`;
+  if(c.children!=null||p.children!=null)h+=`<div class="fld ta"><label for="rbp-children">Text</label><textarea class="in" id="rbp-children" data-rp="children" data-rk="string" rows="2">${esc(typeof p.children==='string'?p.children:'')}</textarea></div>`;
+  for(const pr of c.props){const v=val(pr);const id=`rbp-${esc(pr.name)}`;const ds=`data-rp="${esc(pr.name)}" data-rk="${pr.kind}"`;
+    if(pr.kind==='boolean')h+=`<div class="fld">${lbl(pr)}<input type="checkbox" id="${id}" ${ds}${v?' checked':''}></div>`;
+    else if(pr.kind==='enum')h+=`<div class="fld">${lbl(pr)}<select class="sl" id="${id}" ${ds}>${pr.options.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select></div>`;
+    else if(pr.kind==='color')h+=`<div class="fld">${lbl(pr)}<div class="cf"><input type="color" class="rbcp" data-for="${id}" value="${/^#[0-9a-f]{6}$/i.test(v||'')?v:'#000000'}" aria-label="${esc(pr.name)} picker"><input class="in" id="${id}" ${ds} value="${esc(v??'')}" spellcheck="false"></div></div>`;
+    else if(pr.kind==='json')h+=`<div class="fld ta">${lbl(pr)}<textarea class="in mono" id="${id}" ${ds} rows="2" spellcheck="false">${esc(v===undefined?'':JSON.stringify(v))}</textarea></div>`;
+    else h+=`<div class="fld">${lbl(pr)}<input class="in" id="${id}" ${ds} value="${esc(v??'')}" ${pr.kind==='number'?'inputmode="decimal"':''} placeholder="${esc(pr.default===undefined?'':String(pr.default))}" spellcheck="false"></div>`}
+  h+=`<div class="chips" style="grid-column:1/-1"><button data-rbreset>Reset to sample settings</button></div>`;
+  return `<details open data-sec="rbset" class="rbset"><summary>Component settings</summary><div class="bd">${h}</div></details>`}
+function rbSet(n,name,kindv,raw){const p=rbProps(n);let v=raw;
+  if(kindv==='number'){if(String(raw).trim()===''){delete p[name];v=undefined}else{v=Number(raw);if(!isFinite(v))return}}
+  else if(kindv==='json'){if(!String(raw).trim()){delete p[name];v=undefined}else{try{v=JSON.parse(raw)}catch(_){toast(`${name} needs valid JSON, like ["#ff5a36","#4d7cff"]`);return}}}
+  if(v!==undefined)p[name]=v;n.attrs['data-props']=JSON.stringify(p);
+  const el=elOf(n.id);if(el){const t=el.querySelector('.__rbtxt');if(t)t.textContent=rbText(n)||n.rb}
+  queue();queueCode();const l=panel.querySelector(`label[for="rbp-${CSS.escape(name)}"]`);if(l)l.classList.add('set')}
+panel.addEventListener('change',e=>{const t=e.target;const n=cur();if(!n?.rb)return;
+  if(t.dataset.rp)rbSet(n,t.dataset.rp,t.dataset.rk,t.type==='checkbox'?t.checked:t.value);
+  if(t.classList.contains('rbcp')){const i=$('#'+CSS.escape(t.dataset.for));i.value=t.value;rbSet(n,i.dataset.rp,'color',t.value)}});
+panel.addEventListener('input',e=>{const t=e.target;const n=cur();if(!n?.rb)return;if(t.classList.contains('rbcp')){const i=$('#'+CSS.escape(t.dataset.for));i.value=t.value;rbSet(n,i.dataset.rp,'color',t.value)}else if(t.id==='rbp-children')rbSet(n,'children','string',t.value)});
+panel.addEventListener('click',e=>{if(!e.target.closest('[data-rbreset]'))return;const n=cur();const c=RBM?.byName?.[n?.rb];if(!c)return;n.attrs['data-props']=JSON.stringify(rbSample(c));changed()});
+/* catalogue */
+let rbCat='all',rbPick=null;
+const RBCATS=[['all','All'],['TextAnimations','Text animations'],['Backgrounds','Backgrounds']];
+function rbOpen(){$('#rbm').hidden=false;$('#rbcats').innerHTML=RBCATS.map(([k,l])=>`<button data-rbc="${k}"${k===rbCat?' class="on"':''}>${l}</button>`).join('');
+  $('#rbgrid').innerHTML='<p class="rbempty">Loading the library…</p>';$('#rbside').innerHTML='';
+  rbManifest().then(()=>{rbGrid();if(!rbPick)rbShow(RBM.components[0].name);setTimeout(()=>$('#rbq').focus(),30)}).catch(()=>{$('#rbgrid').innerHTML=`<p class="rbempty">Couldn't load the React Bits library. ${window.top!==window?'The Claude preview blocks it; open Gridline on GitHub Pages to use the library.':'Check your connection and try again.'}</p>`})}
+function rbGrid(){const q=$('#rbq').value.trim().toLowerCase();const list=RBM.components.filter(c=>(rbCat==='all'||c.category===rbCat)&&(!q||c.name.toLowerCase().includes(q)||rbKebab(c.name).replace(/-/g,' ').includes(q)));
+  $('#rbH').textContent=`React Bits · ${RBM.components.length}`;
+  $('#rbgrid').innerHTML=list.length?list.map(c=>`<button class="rbcard${c.name===rbPick?' on':''}" data-rbn="${esc(c.name)}" title="Double-click to add"><img loading="lazy" alt="" src="${RBBASE}thumbs/${encodeURIComponent(c.name)}.webp"><span>${esc(c.name)}<em>${c.category==='Backgrounds'?'BG':'Text'}</em></span></button>`).join(''):'<p class="rbempty">Nothing matches that search.</p>'}
+function rbShow(name){const c=RBM.byName[name];if(!c)return;rbPick=name;document.querySelectorAll('.rbcard').forEach(x=>x.classList.toggle('on',x.dataset.rbn===name));
+  const kb=Math.round(c.size/1024);const props=c.props.slice(0,8);
+  $('#rbside').innerHTML=`<iframe src="${RBBASE}preview.html?c=${encodeURIComponent(name)}" title="${esc(name)} preview" loading="lazy" allow="autoplay"></iframe>
+    <h3>${esc(name)}</h3>
+    <div class="rbmeta"><span>${c.category==='Backgrounds'?'Background':'Text animation'}</span><span>${kb} KB</span>${c.deps.map(d=>`<span>${esc(d)}</span>`).join('')}${c.webgpu?'<span class="warn">WebGPU: Chrome and Edge</span>':''}</div>
+    <div class="row" style="justify-content:flex-start"><button class="tb pri" data-rbins="${esc(name)}">Add to page</button><a class="tb out" href="https://reactbits.dev/${esc(c.slug)}" target="_blank" rel="noopener" style="text-decoration:none">Docs</a></div>
+    <p class="hint">${c.props.length} settings you can change after adding${props.length?', including':''}</p>
+    <ul class="rbprops">${props.map(p=>`<li><b>${esc(p.name)}</b> ${esc((p.description||'').slice(0,110))}</li>`).join('')}</ul>`}
+$('#rbgrid').addEventListener('click',e=>{const b=e.target.closest('[data-rbn]');if(b)rbShow(b.dataset.rbn)});
+$('#rbgrid').addEventListener('dblclick',e=>{const b=e.target.closest('[data-rbn]');if(b){rbInsert(RBM.byName[b.dataset.rbn]);$('#rbm').hidden=true}});
+$('#rbside').addEventListener('click',e=>{const b=e.target.closest('[data-rbins]');if(b){rbInsert(RBM.byName[b.dataset.rbins]);$('#rbm').hidden=true}});
+$('#rbcats').addEventListener('click',e=>{const b=e.target.closest('[data-rbc]');if(!b)return;rbCat=b.dataset.rbc;document.querySelectorAll('[data-rbc]').forEach(x=>x.classList.toggle('on',x===b));rbGrid()});
+$('#rbq').addEventListener('input',()=>RBM&&rbGrid());
+$('#rbX').addEventListener('click',()=>{$('#rbm').hidden=true});
+$('#rbm').addEventListener('click',e=>{if(e.target.id==='rbm')$('#rbm').hidden=true});
+document.querySelectorAll('[data-rbopen]').forEach(b=>b.addEventListener('click',rbOpen));
+
 /* ---------- boot ---------- */
 try{Object.assign(pageDocs,JSON.parse(localStorage.getItem(KEY+'.pages')||'{}'))}catch(_){}
 initCode();
@@ -1018,6 +1158,7 @@ const selfImp=saved&&saved.title==='Gridline Web Editor'&&JSON.stringify(saved.r
 S=saved&&saved.root&&saved.classes&&!selfImp?upgrade(saved):starter();
 if(!saved)sel=S.root.children.find(n=>n.cls==='hero')?.children[0]?.children[0]?.id||null;
 loadHeadLinks();renderPages();renderAll();commit();
+if(hasRb())rbManifest().then(()=>{renderCanvas();buildPanel()}).catch(()=>{});
 const qp=new URLSearchParams(location.search).get('import');if(qp){$('#impUrl').value=qp;$('#impBtn').click();$('#impGo').click();try{history.replaceState(null,'',location.pathname)}catch(_){}}
 }
 </script>

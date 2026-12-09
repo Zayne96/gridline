@@ -21,6 +21,13 @@ Imported pages keep everything. Single-class rules (`.hero { … }`) and matchin
 - **Code panel**: HTML, CSS and Head tabs with syntax highlighting. Edits apply to the canvas as you type, and canvas edits update the code.
 - Undo/redo, autosave in the browser
 
+## React Bits library
+**React Bits library** (in the Add panel) opens a catalogue of 101 animated components from [React Bits](https://reactbits.dev): 33 text animations and 68 backgrounds, with search, live previews and every component's settings. Add one and its settings (text, colours, speed, effect…) appear in the right panel; it runs in Live preview.
+
+Components are pre-built "islands": a `<div data-rb="Aurora" data-props='{…}'>` plus one module script. When you Publish, Gridline copies just the files your pages use into the repo's `rb/` folder, so the site never depends on Gridline. Copy page and Download point to Gridline's hosted copy instead.
+
+A few backgrounds (AeroShards, ShapeWaves) need WebGPU, so they run in Chrome and Edge. Components are by David Haz under MIT + Commons Clause: free for your sites and client work, not for reselling as components. Build scripts are in `tools/react-bits/`.
+
 ## Live preview
 **Live preview** shows the real page with its JavaScript running (GSAP, Lenis, everything), using your edited HTML and CSS. It refreshes as you edit, keeps your scroll position, follows the breakpoint widths, and clicking links to your other pages switches pages in Gridline.
 
